@@ -1,0 +1,13 @@
+import { Module } from '@nestjs/common';
+import { HealthRecordService } from './health-record.service.js';
+import { HealthRecordController } from './health-record.controller.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { HealthRecord } from './entities/health-record.entity.js';
+import { PastOperations } from './entities/past-operation.entity.js';
+
+@Module({
+  imports: [TypeOrmModule.forFeature([HealthRecord, PastOperations])],
+  controllers: [HealthRecordController],
+  providers: [HealthRecordService],
+})
+export class HealthRecordModule {}
