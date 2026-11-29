@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+} from '@nestjs/common';
 import { ReceptionistService } from './receptionist.service.js';
 import { CreateReceptionistDto } from './dto/create-receptionist.dto.js';
 import { UpdateReceptionistDto } from './dto/update-receptionist.dto.js';
@@ -15,20 +23,5 @@ export class ReceptionistController {
   @Get()
   findAll() {
     return this.receptionistService.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.receptionistService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateReceptionistDto: UpdateReceptionistDto) {
-    return this.receptionistService.update(+id, updateReceptionistDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.receptionistService.remove(+id);
   }
 }

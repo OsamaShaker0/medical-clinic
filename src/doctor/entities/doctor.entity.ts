@@ -4,11 +4,12 @@ import {
   Entity,
   OneToMany,
   PrimaryGeneratedColumn,
- type Relation,
+  type Relation,
   UpdateDateColumn,
 } from 'typeorm';
 import { DoctorSpecializationEnum } from '../enums/doctor-specialization.js';
 import { Appointment } from '../../appointment/entities/appointment.entity.js';
+import { UserRoleEnum } from '../../auth/enums/users-role.enum.js';
 @Entity('doctors')
 export class Doctor {
   @PrimaryGeneratedColumn('uuid')
@@ -42,6 +43,8 @@ export class Doctor {
     nullable: false,
   })
   hashedPassword: string;
+  @Column({ type: 'enum', enum: UserRoleEnum, default: UserRoleEnum.DOCTOR })
+  role: UserRoleEnum.DOCTOR;
   @Column({
     type: 'varchar',
     nullable: false,
@@ -53,11 +56,33 @@ export class Doctor {
     nullable: false,
   })
   specialization: DoctorSpecializationEnum;
+
+  @Column({
+    type: 'varchar',
+    nullable: true,
+    default: null,
+  })
+  hashedVerifyEmailToken: string | null;
+  @Column({
+    type: 'boolean',
+    default: false,
+  })
+  isVerified: boolean;
+
+  @Column({
+    type: 'varchar',
+    nullable: true,
+    default: null,
+  })
+  hashedForgetPasswordToken: string | null;
+
+  @OneToMany(() => Appointment, (appointment) => appointment.doctor, {
+    nullable: true,
+  })
+  appointments: Relation<Appointment>[];
   @CreateDateColumn({
     type: 'timestamptz',
   })
-  @OneToMany(()=>Appointment , (appointment)=> appointment.doctor)
-  appointments: Relation<Appointment>[]
   createdAt: Date;
   @UpdateDateColumn({ type: 'timestamptz' })
   updatedAt: Date;

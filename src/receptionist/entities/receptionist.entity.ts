@@ -8,6 +8,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Appointment } from '../../appointment/entities/appointment.entity.js';
+import { UserRoleEnum } from '../../auth/enums/users-role.enum.js';
 @Entity('receptionists')
 export class Receptionist {
   @PrimaryGeneratedColumn('uuid')
@@ -45,11 +46,36 @@ export class Receptionist {
     type: 'varchar',
     nullable: true,
   })
+  phone: string;
+  @Column({
+    type: 'enum',
+    enum: UserRoleEnum,
+    default: UserRoleEnum.RECEPTIONIST,
+  })
+  role: UserRoleEnum.RECEPTIONIST;
+  @Column({
+    type: 'varchar',
+    nullable: true,
+    default: null,
+  })
+  hashedVerifyEmailToken: string | null;
+  @Column({
+    type: 'boolean',
+    default: false,
+  })
+  isVerified: boolean;
+  @Column({
+    type: 'varchar',
+    nullable: true,
+    default: null,
+  })
+  hashedForgetPasswordToken: string | null;
+
   @OneToMany(() => Appointment, (appointment) => appointment.receptionist)
   appointments: Relation<Appointment>[];
-  phone: string;
-  @Column({ type: 'timestamptz' })
-  shiftTime: Date;
+
+  @Column({ type: 'text' })
+  shiftTime: string;
   @CreateDateColumn({
     type: 'timestamptz',
   })

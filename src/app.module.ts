@@ -10,14 +10,32 @@ import { AppointmentModule } from './appointment/appointment.module.js';
 import { PrescriptionModule } from './prescription/prescription.module.js';
 import { HealthRecordModule } from './health-record/health-record.module.js';
 import { DiseaseModule } from './disease/disease.module.js';
+import { AuthModule } from './auth/auth.module.js';
+import { JwtModule } from '@nestjs/jwt';
+import { MailModule } from './mail/mail.module.js';
+import jwtConfig from './config/jwt.config.js';
+import emailConfig from './config/email.config.js';
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [databaseConfig],
+      load: [databaseConfig, jwtConfig, emailConfig],
       envFilePath: '.env',
 
       validationSchema: validationSchema,
+    }),
+    JwtModule.registerAsync({
+      global: true,
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        secret: configService.getOrThrow('jwt.secret'),
+        signOptions: {
+          issuer: configService.getOrThrow('jwt.tokenIssuer'),
+          audience: configService.getOrThrow('jwt.audience'),
+          expiresIn: configService.getOrThrow('jwt.accessExpiresIn'),
+        },
+      }),
     }),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
@@ -41,6 +59,8 @@ import { DiseaseModule } from './disease/disease.module.js';
     PrescriptionModule,
     HealthRecordModule,
     DiseaseModule,
+    AuthModule,
+    MailModule,
   ],
   controllers: [],
   providers: [],

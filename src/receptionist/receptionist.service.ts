@@ -1,26 +1,69 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateReceptionistDto } from './dto/create-receptionist.dto.js';
-import { UpdateReceptionistDto } from './dto/update-receptionist.dto.js';
-
+import { InjectRepository } from '@nestjs/typeorm';
+import { Receptionist } from './entities/receptionist.entity.js';
+import { Repository } from 'typeorm';
+import { randomBytes } from 'crypto';
+import { HashingProvider } from '../auth/providers/hashing.provider.js';
 @Injectable()
 export class ReceptionistService {
-  create(createReceptionistDto: CreateReceptionistDto) {
-    return 'This action adds a new receptionist';
+  constructor(
+    @InjectRepository(Receptionist)
+    private readonly receptionistRepo: Repository<Receptionist>,
+
+    private readonly hashingProvider: HashingProvider,
+  ) {}
+
+  async findAll() {
+    return await this.receptionistRepo.find({});
   }
 
-  findAll() {
-    return `This action returns all receptionist`;
+  async findOneById(id: string) {
+    return await this.receptionistRepo.findOne({ where: { id } });
   }
-
-  findOne(id: number) {
-    return `This action returns a #${id} receptionist`;
+  async findOneByEmail(email: string) {
+    return await this.receptionistRepo.findOne({ where: { email } });
   }
-
-  update(id: number, updateReceptionistDto: UpdateReceptionistDto) {
-    return `This action updates a #${id} receptionist`;
+  async create(dto: CreateReceptionistDto) {
+    const isExist = await this.findOneByEmail(dto.email);
+    if (isExist) {
+      throw new BadRequestException('Email Exist');
+    }
+    const hashedPassword = await this.hashingProvider.hashPassword(
+      dto.password,
+    );
+    const verifyEmailToken = randomBytes(5).toString('hex');
+    const hashedVerifyEmailToken =
+      await this.hashingProvider.hashedVerifyEmailToken(verifyEmailToken);
+    let receptionist = this.receptionistRepo.create({
+      firstName: dto.firstName,
+      middleName: dto.middleName,
+      lastName: dto.lastName,
+      email: dto.email,
+      hashedPassword: hashedPassword,
+      phone: dto.phone,
+      hashedVerifyEmailToken: hashedVerifyEmailToken,
+      shiftTime: dto.shiftTime,
+    });
+    receptionist = await this.receptionistRepo.save(receptionist);
+    return { receptionist, verifyEmailToken };
   }
-
-  remove(id: number) {
-    return `This action removes a #${id} receptionist`;
+  public async updateVerifyEmail(receptionist: Receptionist) {
+    receptionist.isVerified = true;
+    receptionist.hashedVerifyEmailToken = null;
+    return await this.receptionistRepo.save(receptionist);
+  }
+  public async updateforgetPassword(receptionist: Receptionist, token: string) {
+    receptionist.hashedForgetPasswordToken = token;
+    return await this.receptionistRepo.save(receptionist);
+  }
+  public async updateResetPassword(
+    receptionist: Receptionist,
+    newPassword: string,
+  ) {
+    const hashedPassword = await this.hashingProvider.hashPassword(newPassword);
+    receptionist.hashedPassword = hashedPassword;
+    receptionist.hashedForgetPasswordToken = null;
+    return await this.receptionistRepo.save(receptionist);
   }
 }

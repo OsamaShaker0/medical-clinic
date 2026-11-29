@@ -1,26 +1,66 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateDoctorDto } from './dto/create-doctor.dto.js';
-import { UpdateDoctorDto } from './dto/update-doctor.dto.js';
-
+import { InjectRepository } from '@nestjs/typeorm';
+import { Doctor } from './entities/doctor.entity.js';
+import { Repository } from 'typeorm';
+import { randomBytes } from 'crypto';
+import { HashingProvider } from '../auth/providers/hashing.provider.js';
 @Injectable()
 export class DoctorService {
-  create(createDoctorDto: CreateDoctorDto) {
-    return 'This action adds a new doctor';
+  constructor(
+    @InjectRepository(Doctor)
+    private readonly doctorRepo: Repository<Doctor>,
+
+    private readonly hashingProvider: HashingProvider,
+  ) {}
+
+  async findAll() {
+    return await this.doctorRepo.find({});
   }
 
-  findAll() {
-    return `This action returns all doctor`;
+  async findOneById(id: string) {
+    return await this.doctorRepo.findOne({ where: { id } });
   }
-
-  findOne(id: number) {
-    return `This action returns a #${id} doctor`;
+  async findOneByEmail(email: string) {
+    return await this.doctorRepo.findOne({ where: { email } });
   }
-
-  update(id: number, updateDoctorDto: UpdateDoctorDto) {
-    return `This action updates a #${id} doctor`;
+  async create(dto: CreateDoctorDto) {
+    const isExist = await this.findOneByEmail(dto.email);
+    if (isExist) {
+      throw new BadRequestException('Email Exist ');
+    }
+    const hashedPassword = await this.hashingProvider.hashPassword(
+      dto.password,
+    );
+    const verifyEmailToken = randomBytes(5).toString('hex');
+    const hashedVerifyEmailToken =
+      await this.hashingProvider.hashedVerifyEmailToken(verifyEmailToken);
+    let doctor = this.doctorRepo.create({
+      firstName: dto.firstName,
+      middleName: dto.middleName,
+      lastName: dto.lastName,
+      email: dto.email,
+      hashedPassword: hashedPassword,
+      phone: dto.phone,
+      hashedVerifyEmailToken: hashedVerifyEmailToken,
+      specialization: dto.specialization,
+    });
+    doctor = await this.doctorRepo.save(doctor);
+    return { doctor, verifyEmailToken };
   }
-
-  remove(id: number) {
-    return `This action removes a #${id} doctor`;
+  public async updateVerifyEmail(doctor: Doctor) {
+    doctor.isVerified = true;
+    doctor.hashedVerifyEmailToken = null
+    return await this.doctorRepo.save(doctor);
+  }
+  public async updateforgetPassword(doctor: Doctor, token: string) {
+    doctor.hashedForgetPasswordToken = token;
+    return await this.doctorRepo.save(doctor);
+  }
+  public async updateResetPassword(doctor: Doctor, newPassword: string) {
+    const hashedPassword = await this.hashingProvider.hashPassword(newPassword);
+    doctor.hashedPassword = hashedPassword;
+    doctor.hashedForgetPasswordToken = null;
+    return await this.doctorRepo.save(doctor);
   }
 }
