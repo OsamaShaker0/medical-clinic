@@ -21,8 +21,8 @@ export class Prescription {
     () => PrescriptionItem,
     (prescriptionItems) => prescriptionItems.prescription,
   )
-  @ManyToOne(()=>Patient , (patient)=> patient.allPrescriptions)
-  patient:Relation<Patient>
+  @ManyToOne(() => Patient, (patient) => patient.allPrescriptions)
+  patient: Relation<Patient>;
   prescriptionItems: PrescriptionItem[];
   @OneToOne(() => Appointment, (appointment) => appointment.prescription)
   appointment: Relation<Appointment>;

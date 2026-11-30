@@ -12,9 +12,9 @@ import { HealthRecord } from './health-record.entity.js';
 export class PastOperations {
   @PrimaryGeneratedColumn('uuid')
   id: string;
-  @ManyToMany(() => HealthRecord, (healthRecord) => healthRecord.pastOperations)
+  @ManyToMany(() => HealthRecord, (healthRecord) => healthRecord.pastOperations , {nullable:true})
   report: HealthRecord[];
-  @Column({ type: 'varchar', nullable: false })
+  @Column({ type: 'varchar', nullable: false , unique:true})
   operationName: string;
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;

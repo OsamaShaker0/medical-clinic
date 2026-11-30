@@ -22,11 +22,14 @@ export class HealthRecord {
   patient: Relation<Patient>;
   @Column({ type: 'enum', enum: BloodTypeEnum, nullable: true })
   bloodType: BloodTypeEnum;
-  @ManyToMany(() => PastOperations, (pastOperations) => pastOperations.report)
+  @ManyToMany(() => PastOperations, (pastOperations) => pastOperations.report, {
+    nullable: true,
+  })
   pastOperations: PastOperations[];
   @OneToMany(
     () => ReportChronicDisaese,
     (reportChronic) => reportChronic.healthRecord,
+    { nullable: true },
   )
   reportChronicDisaese: ReportChronicDisaese[];
   @Column({ type: 'text', nullable: true })

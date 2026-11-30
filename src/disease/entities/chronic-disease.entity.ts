@@ -13,7 +13,7 @@ import { ReportChronicDisaese } from './report-chronic-disease.entity.js';
 export class ChronicDisease {
   @PrimaryGeneratedColumn('uuid')
   id: string;
-  @Column({ type: 'varchar', nullable: false })
+  @Column({ type: 'varchar', nullable: false, unique: true })
   name: string;
   @ManyToMany(
     () => ReportChronicDisaese,
