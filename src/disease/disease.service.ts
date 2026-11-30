@@ -24,19 +24,25 @@ export class DiseaseService {
     return await this.chronicDiseaseRepo.save(disease);
   }
 
-  public async updateDisease(name: string) {
-    let disease = await this.findDiseaseByName({ name });
+  public async updateDisease(oldName: string, newName: string) {
+    const disease = await this.findDiseaseByName({ name: oldName });
     if (!disease) {
       throw new BadRequestException('Disease is not exist ');
     }
-    disease.name = name;
+    if (oldName !== newName) {
+      const duplicate = await this.findDiseaseByName({ name: newName });
+      if (duplicate) {
+        throw new BadRequestException('Disease is already exist ');
+      }
+    }
+    disease.name = newName;
     return await this.chronicDiseaseRepo.save(disease);
   }
 
   public async deleteDisaese(name: string) {
     let disease = await this.findDiseaseByName({ name });
     if (disease) {
-      await this.chronicDiseaseRepo.delete(disease);
+      await this.chronicDiseaseRepo.delete(disease.id);
     }
   }
 }

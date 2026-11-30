@@ -32,7 +32,6 @@ export class HealthRecordService {
       throw new BadRequestException('Health Record is not exist');
     }
     record.bloodType = dto.bloodType ? dto.bloodType : record.bloodType;
-    record.patient = dto.patient ? dto.patient : record.patient;
     record.pastOperations = dto.pastOperations
       ? dto.pastOperations
       : record.pastOperations;

@@ -1,25 +1,14 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-} from '@nestjs/common';
+import { Controller, Get } from '@nestjs/common';
 import { ReceptionistService } from './receptionist.service.js';
-import { CreateReceptionistDto } from './dto/create-receptionist.dto.js';
-import { UpdateReceptionistDto } from './dto/update-receptionist.dto.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { UserRoleEnum } from '../auth/enums/users-role.enum.js';
 
+// Receptionists are created through POST /auth/receptionists/register.
 @Controller('receptionist')
 export class ReceptionistController {
   constructor(private readonly receptionistService: ReceptionistService) {}
 
-  @Post()
-  create(@Body() createReceptionistDto: CreateReceptionistDto) {
-    return this.receptionistService.create(createReceptionistDto);
-  }
-
+  @Roles(UserRoleEnum.DOCTOR)
   @Get()
   findAll() {
     return this.receptionistService.findAll();

@@ -50,17 +50,23 @@ export class AuthenticationGuard implements CanActivate {
       throw new UnauthorizedException('Invalid or expired token');
     }
 
+    let user: unknown;
+
     switch (payload.role) {
       case UserRoleEnum.DOCTOR:
-        await this.doctorsService.findOneById(payload.id);
+        user = await this.doctorsService.findOneById(payload.id);
         break;
 
       case UserRoleEnum.RECEPTIONIST:
-        await this.receptionistService.findOneById(payload.id);
+        user = await this.receptionistService.findOneById(payload.id);
         break;
 
       default:
         throw new UnauthorizedException('Invalid user role');
+    }
+
+    if (!user) {
+      throw new UnauthorizedException('User no longer exists');
     }
 
     request.user = payload;

@@ -19,16 +19,16 @@ export class HealthRecordController {
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.healthRecordService.findOne(+id);
+    return this.healthRecordService.findOne(id);
   }
 
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateHealthRecordDto: UpdateHealthRecordDto) {
-    return this.healthRecordService.update(+id, updateHealthRecordDto);
+    return this.healthRecordService.update(id, updateHealthRecordDto);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.healthRecordService.remove(+id);
+    return this.healthRecordService.remove(id);
   }
 }

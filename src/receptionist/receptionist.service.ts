@@ -15,7 +15,17 @@ export class ReceptionistService {
   ) {}
 
   async findAll() {
-    return await this.receptionistRepo.find({});
+    return await this.receptionistRepo.find({
+      select: {
+        id: true,
+        firstName: true,
+        middleName: true,
+        lastName: true,
+        email: true,
+        phone: true,
+        shiftTime: true,
+      },
+    });
   }
 
   async findOneById(id: string) {

@@ -6,13 +6,10 @@ import { VerifyEamilDto } from '../dtos/verify-email.dto.js';
 import { ForgetPasswordDto } from '../dtos/forget-password.dto.js';
 import { ResetPasswordDto } from '../dtos/reset-password.dto.js';
 import { Public } from '../decorators/public.decorators.js';
-import { Roles } from '../decorators/roles.decorator.js';
-import { UserRoleEnum } from '../enums/users-role.enum.js';
 import { RefreshTokenDto } from '../dtos/refresh-token.dto.js';
 
-@Roles(UserRoleEnum.DOCTOR)
 @Controller('auth/doctors')
-export class AuthController {
+export class AuthDoctorController {
   constructor(private readonly authService: AuthDoctorService) {}
 
   @Public()

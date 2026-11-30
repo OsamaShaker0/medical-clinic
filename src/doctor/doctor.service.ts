@@ -15,7 +15,17 @@ export class DoctorService {
   ) {}
 
   async findAll() {
-    return await this.doctorRepo.find({});
+    return await this.doctorRepo.find({
+      select: {
+        id: true,
+        firstName: true,
+        middleName: true,
+        lastName: true,
+        email: true,
+        phone: true,
+        specialization: true,
+      },
+    });
   }
 
   async findOneById(id: string) {
@@ -64,6 +74,7 @@ export class DoctorService {
     const hashedPassword = await this.hashingProvider.hash(newPassword);
     doctor.hashedPassword = hashedPassword;
     doctor.hashedForgetPasswordToken = null;
+    doctor.hashedRefreshToken = null;
     return await this.doctorRepo.save(doctor);
   }
 

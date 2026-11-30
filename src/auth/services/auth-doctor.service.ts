@@ -46,7 +46,7 @@ export class AuthDoctorService {
 
   public async loginDoctor(dto: LoginDto) {
     const user = await this.doctorsService.findOneByEmail(dto.email);
-    if (user == null || !user.isVerified || user.hashedForgetPasswordToken) {
+    if (user == null || !user.isVerified) {
       throw new BadRequestException('Invalid Credentials');
     }
 
@@ -115,7 +115,6 @@ export class AuthDoctorService {
 
   public async resetPassword(dto: ResetPasswordDto) {
     const doctor = await this.doctorsService.findOneByEmail(dto.email);
-    console.log(doctor);
     if (!doctor || !doctor?.hashedForgetPasswordToken) {
       throw new BadRequestException('You do not has token');
     }

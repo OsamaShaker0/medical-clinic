@@ -1,22 +1,14 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
- 
-} from '@nestjs/common';
+import { Controller, Get } from '@nestjs/common';
 import { DoctorService } from './doctor.service.js';
-import { CreateDoctorDto } from './dto/create-doctor.dto.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { UserRoleEnum } from '../auth/enums/users-role.enum.js';
 
+// Doctors are created through POST /auth/doctors/register (email verification flow).
 @Controller('doctor')
 export class DoctorController {
   constructor(private readonly doctorService: DoctorService) {}
 
-  @Post()
-  create(@Body() createDoctorDto: CreateDoctorDto) {
-    return this.doctorService.create(createDoctorDto);
-  }
-
+  @Roles(UserRoleEnum.DOCTOR)
   @Get()
   findAll() {
     return this.doctorService.findAll();

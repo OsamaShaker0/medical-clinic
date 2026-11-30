@@ -15,7 +15,6 @@ import { ResetPasswordDto } from '../dtos/reset-password.dto.js';
 import { CreateReceptionistDto } from '../../receptionist/dto/create-receptionist.dto.js';
 import { ReceptionistService } from '../../receptionist/receptionist.service.js';
 import { RefreshTokenDto } from '../dtos/refresh-token.dto.js';
-0
 @Injectable()
 export class AuthReceptionistService {
   constructor(
@@ -47,7 +46,7 @@ export class AuthReceptionistService {
 
   public async loginReceptionist(dto: LoginDto) {
     const user = await this.receptionistService.findOneByEmail(dto.email);
-    if (user == null || !user.isVerified || user.hashedForgetPasswordToken) {
+    if (user == null || !user.isVerified) {
       throw new BadRequestException('Invalid Credentials');
     }
 

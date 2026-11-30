@@ -12,15 +12,15 @@ export class PatientService {
     return `This action returns all patient`;
   }
 
-  findOne(id: number) {
+  findOne(id: string) {
     return `This action returns a #${id} patient`;
   }
 
-  update(id: number, updatePatientDto: UpdatePatientDto) {
+  update(id: string, updatePatientDto: UpdatePatientDto) {
     return `This action updates a #${id} patient`;
   }
 
-  remove(id: number) {
+  remove(id: string) {
     return `This action removes a #${id} patient`;
   }
 }
