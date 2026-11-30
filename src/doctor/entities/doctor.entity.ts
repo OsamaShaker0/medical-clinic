@@ -43,6 +43,12 @@ export class Doctor {
     nullable: false,
   })
   hashedPassword: string;
+  @Column({
+    type: 'text',
+    nullable: true,
+    default: null,
+  })
+  hashedRefreshToken: string | null;
   @Column({ type: 'enum', enum: UserRoleEnum, default: UserRoleEnum.DOCTOR })
   role: UserRoleEnum.DOCTOR;
   @Column({

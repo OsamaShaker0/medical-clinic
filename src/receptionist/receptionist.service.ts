@@ -21,20 +21,20 @@ export class ReceptionistService {
   async findOneById(id: string) {
     return await this.receptionistRepo.findOne({ where: { id } });
   }
+
   async findOneByEmail(email: string) {
     return await this.receptionistRepo.findOne({ where: { email } });
   }
+
   async create(dto: CreateReceptionistDto) {
     const isExist = await this.findOneByEmail(dto.email);
     if (isExist) {
       throw new BadRequestException('Email Exist');
     }
-    const hashedPassword = await this.hashingProvider.hashPassword(
-      dto.password,
-    );
+    const hashedPassword = await this.hashingProvider.hash(dto.password);
     const verifyEmailToken = randomBytes(5).toString('hex');
     const hashedVerifyEmailToken =
-      await this.hashingProvider.hashedVerifyEmailToken(verifyEmailToken);
+      await this.hashingProvider.hash(verifyEmailToken);
     let receptionist = this.receptionistRepo.create({
       firstName: dto.firstName,
       middleName: dto.middleName,
@@ -48,22 +48,43 @@ export class ReceptionistService {
     receptionist = await this.receptionistRepo.save(receptionist);
     return { receptionist, verifyEmailToken };
   }
+
   public async updateVerifyEmail(receptionist: Receptionist) {
     receptionist.isVerified = true;
     receptionist.hashedVerifyEmailToken = null;
     return await this.receptionistRepo.save(receptionist);
   }
+
   public async updateforgetPassword(receptionist: Receptionist, token: string) {
     receptionist.hashedForgetPasswordToken = token;
     return await this.receptionistRepo.save(receptionist);
   }
+
   public async updateResetPassword(
     receptionist: Receptionist,
     newPassword: string,
   ) {
-    const hashedPassword = await this.hashingProvider.hashPassword(newPassword);
+    const hashedPassword = await this.hashingProvider.hash(newPassword);
+
     receptionist.hashedPassword = hashedPassword;
     receptionist.hashedForgetPasswordToken = null;
+    receptionist.hashedRefreshToken = null;
+
+    return this.receptionistRepo.save(receptionist);
+  }
+
+  public async updateHashedRefreshToken(
+    receptionist: Receptionist,
+    refreshToken: string,
+  ): Promise<Receptionist> {
+    const hashedRefreshToken = await this.hashingProvider.hash(refreshToken);
+
+    receptionist.hashedRefreshToken = hashedRefreshToken;
+
+    return this.receptionistRepo.save(receptionist);
+  }
+
+  public async saveReceptionist(receptionist: Receptionist) {
     return await this.receptionistRepo.save(receptionist);
   }
 }

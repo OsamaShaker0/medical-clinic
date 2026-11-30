@@ -1,25 +1,35 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
 import { DoctorService } from '../../doctor/doctor.service.js';
 import { CreateDoctorDto } from '../../doctor/dto/create-doctor.dto.js';
 import { LoginDto } from '../dtos/login.dto.js';
 import { HashingProvider } from '../providers/hashing.provider.js';
-import { TokensProvider } from '../providers/tokens.provider.js';
+import { Payload, TokensProvider } from '../providers/tokens.provider.js';
 import { MailService } from '../../mail/mail.service.js';
 import { ConfigService } from '@nestjs/config';
 import { VerifyEamilDto } from '../dtos/verify-email.dto.js';
 import { ForgetPasswordDto } from '../dtos/forget-password.dto.js';
 import { randomBytes } from 'crypto';
 import { ResetPasswordDto } from '../dtos/reset-password.dto.js';
+import { RefreshTokenDto } from '../dtos/refresh-token.dto.js';
 
 @Injectable()
 export class AuthDoctorService {
   constructor(
     private readonly doctorsService: DoctorService,
+
     private readonly hashingProvider: HashingProvider,
+
     private readonly tokensProvider: TokensProvider,
+
     private readonly mailService: MailService,
+
     private readonly configService: ConfigService,
   ) {}
+
   public async registerDoctor(dto: CreateDoctorDto) {
     const { doctor, verifyEmailToken } = await this.doctorsService.create(dto);
     const emailObj = {
@@ -33,13 +43,14 @@ export class AuthDoctorService {
     await this.mailService.sendEmail(emailObj);
     return { msg: 'doctor created , please check your email' };
   }
+
   public async loginDoctor(dto: LoginDto) {
     const user = await this.doctorsService.findOneByEmail(dto.email);
-    if (user == null || !user.isVerified) {
+    if (user == null || !user.isVerified || user.hashedForgetPasswordToken) {
       throw new BadRequestException('Invalid Credentials');
     }
 
-    const isMatch = await this.hashingProvider.comparePassword(
+    const isMatch = await this.hashingProvider.compare(
       dto.password,
       user.hashedPassword,
     );
@@ -49,19 +60,20 @@ export class AuthDoctorService {
     const { accessToken, refreshToken } =
       await this.tokensProvider.createTokens({
         id: user.id,
-        email: user.email,
         role: user.role,
       });
 
+    await this.doctorsService.updateHashedRefreshToken(user, refreshToken);
     return { accessToken, refreshToken };
   }
+
   public async verifyEmail(dto: VerifyEamilDto) {
     const user = await this.doctorsService.findOneByEmail(dto.email);
     if (!user || !user.hashedVerifyEmailToken) {
       throw new BadRequestException('Invalid Credentials');
     }
 
-    const isMatch = await this.hashingProvider.comparePassword(
+    const isMatch = await this.hashingProvider.compare(
       dto.token,
       user.hashedVerifyEmailToken,
     );
@@ -71,13 +83,14 @@ export class AuthDoctorService {
     await this.doctorsService.updateVerifyEmail(user);
     return { msg: 'Email is verified' };
   }
+
   public async forgetPassword(dto: ForgetPasswordDto) {
     const doctor = await this.doctorsService.findOneByEmail(dto.email);
 
     if (doctor) {
-      const token = randomBytes(5).toString('hex');
+      const token = await this.tokensProvider.forgetPasswordToken();
 
-      const hashedToken = await this.hashingProvider.hashPassword(token);
+      const hashedToken = await this.hashingProvider.hash(token);
 
       await this.doctorsService.updateforgetPassword(doctor, hashedToken);
 
@@ -99,13 +112,14 @@ export class AuthDoctorService {
       msg: 'If the email exists, a reset code has been sent.',
     };
   }
+
   public async resetPassword(dto: ResetPasswordDto) {
     const doctor = await this.doctorsService.findOneByEmail(dto.email);
     console.log(doctor);
     if (!doctor || !doctor?.hashedForgetPasswordToken) {
       throw new BadRequestException('You do not has token');
     }
-    const isMatch = await this.hashingProvider.comparePassword(
+    const isMatch = await this.hashingProvider.compare(
       dto.token,
       doctor.hashedForgetPasswordToken,
     );
@@ -115,5 +129,31 @@ export class AuthDoctorService {
 
     await this.doctorsService.updateResetPassword(doctor, dto.newPassword);
     return { msg: 'your password updated' };
+  }
+
+  public async refreshTokens(dto: RefreshTokenDto) {
+    const payload: Payload = await this.tokensProvider.decodeAccessToken(
+      dto.accessToken,
+    );
+    if (!payload) {
+      throw new BadRequestException('Please provide last access token');
+    }
+    const doctor = await this.doctorsService.findOneById(payload.id);
+    if (!doctor || doctor.hashedRefreshToken == null) {
+      throw new ForbiddenException('Not allowed to acess this route ');
+    }
+    const isMatch = await this.hashingProvider.compare(
+      dto.refreshToken,
+      doctor.hashedRefreshToken,
+    );
+    if (!isMatch) {
+      throw new ForbiddenException('Not allowed to acess this route ');
+    }
+    const newPayload = { id: doctor.id, role: doctor.role };
+    const tokens = await this.tokensProvider.createTokens(newPayload);
+    const hashedToken = await this.hashingProvider.hash(tokens.refreshToken);
+    doctor.hashedRefreshToken = hashedToken;
+    await this.doctorsService.saveDoctor(doctor);
+    return tokens;
   }
 }

@@ -15,6 +15,9 @@ import { JwtModule } from '@nestjs/jwt';
 import { MailModule } from './mail/mail.module.js';
 import jwtConfig from './config/jwt.config.js';
 import emailConfig from './config/email.config.js';
+import { APP_GUARD } from '@nestjs/core';
+import { AuthenticationGuard } from './auth/guards/authentication.guard.js';
+import { RoleGuard } from './auth/guards/role.guard.js';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -63,6 +66,15 @@ import emailConfig from './config/email.config.js';
     MailModule,
   ],
   controllers: [],
-  providers: [],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: AuthenticationGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RoleGuard,
+    },
+  ],
 })
 export class AppModule {}

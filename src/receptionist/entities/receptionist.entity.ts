@@ -46,6 +46,12 @@ export class Receptionist {
     type: 'varchar',
     nullable: true,
   })
+    @Column({
+    type: 'text',
+    nullable: true,
+    default: null,
+  })
+  hashedRefreshToken: string | null;
   phone: string;
   @Column({
     type: 'enum',
