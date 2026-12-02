@@ -21,7 +21,10 @@ import { Prescription } from '../../prescription/entities/prescription.entity.js
 export class Appointment {
   @PrimaryGeneratedColumn('uuid')
   id: string;
+  @Column({ type: 'timestamptz', nullable: false })
   scheduledAt: Date;
+  @Column({ type: 'int', default: 30 })
+  durationMinutes: number;
   @Column({
     type: 'enum',
     enum: AppointmentStatusEnum,
@@ -43,7 +46,7 @@ export class Appointment {
   @JoinColumn()
   prescription: Relation<Prescription>;
   @OneToMany(() => MedicalAnalysis, (medical) => medical.appointment)
-  medicalAnalysis: MedicalAnalysis;
+  medicalAnalysis: MedicalAnalysis[];
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
   @UpdateDateColumn({ type: 'timestamptz' })
