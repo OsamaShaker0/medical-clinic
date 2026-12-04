@@ -2,7 +2,6 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  JoinColumn,
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
@@ -48,7 +47,6 @@ export class Patient {
   @Column({ type: 'enum', enum: PatientGenderEnum })
   gender: PatientGenderEnum;
   @OneToOne(() => HealthRecord, (healthRecord) => healthRecord.patient)
-  @JoinColumn()
   healthReport: Relation<HealthRecord>;
   @OneToMany(() => Appointment, (appointment) => appointment.patient)
   appointments: Relation<Appointment>[];

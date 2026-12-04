@@ -1,9 +1,11 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { PastOperations } from './entities/past-operation.entity.js';
 import { Repository } from 'typeorm';
+import { PastOperations } from './entities/past-operation.entity.js';
 import { PastOperationDto } from './dto/create-past-operations.dto.js';
 
+// Adds and removes past operations on a patient's health record.
+// The caller checks that the health record exists.
 @Injectable()
 export class PastOperationsService {
   constructor(
@@ -11,34 +13,24 @@ export class PastOperationsService {
     private readonly pastOperationsRepo: Repository<PastOperations>,
   ) {}
 
-  public async findOpertionByName(name: string) {
-    return await this.pastOperationsRepo.findOne({
-      where: { operationName: name },
+  public async add(healthRecordId: string, dto: PastOperationDto) {
+    const operation = this.pastOperationsRepo.create({
+      healthRecord: { id: healthRecordId },
+      operationName: dto.operationName,
+      operationDate: dto.operationDate,
+      notes: dto.notes,
     });
-  }
-
-  public async createOperation(dto: PastOperationDto) {
-    let operation = await this.findOpertionByName(dto.operationName);
-    if (operation) {
-      throw new BadRequestException('Operation is already exist ');
-    }
-    operation = this.pastOperationsRepo.create(dto);
     return await this.pastOperationsRepo.save(operation);
   }
 
-  public async updateOperation(name: string) {
-    let operation = await this.findOpertionByName(name);
+  public async remove(healthRecordId: string, operationId: string) {
+    const operation = await this.pastOperationsRepo.findOne({
+      where: { id: operationId, healthRecord: { id: healthRecordId } },
+    });
     if (!operation) {
-      throw new BadRequestException('Disease is not exist ');
+      throw new NotFoundException('Operation not found on this record');
     }
-    operation.operationName = name;
-    return await this.pastOperationsRepo.save(operation);
-  }
-
-  public async deleteOperation(name: string) {
-    let operation = await this.findOpertionByName(name);
-    if (operation) {
-      await this.pastOperationsRepo.delete(operation);
-    }
+    await this.pastOperationsRepo.remove(operation);
+    return { msg: 'Operation removed from the record' };
   }
 }

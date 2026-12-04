@@ -1,50 +1,83 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { CreateHealthRecordDto } from './dto/create-health-record.dto.js';
-import { UpdateHealthRecordDto } from './dto/update-health-record.dto.js';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { HealthRecord } from './entities/health-record.entity.js';
-import { InjectRepository } from '@nestjs/typeorm';
+import { CreateHealthRecordDto } from './dto/create-health-record.dto.js';
+import { UpdateHealthRecordDto } from './dto/update-health-record.dto.js';
+import { PatientService } from '../patient/patient.service.js';
+
+const RECORD_RELATIONS = {
+  patient: true,
+  pastOperations: true,
+  reportChronicDisaese: { chronicDisease: true },
+};
 
 @Injectable()
 export class HealthRecordService {
   constructor(
     @InjectRepository(HealthRecord)
     private readonly healthRecordRepo: Repository<HealthRecord>,
+
+    private readonly patientService: PatientService,
   ) {}
 
   public async create(dto: CreateHealthRecordDto) {
-    // if patient has already record do not create new one
-    let record = this.healthRecordRepo.create(dto);
-    return await this.healthRecordRepo.save(record);
-  }
+    // throws NotFoundException when the patient does not exist
+    const patient = await this.patientService.findOne(dto.patientId);
 
-  public async findAll() {
-    return await this.healthRecordRepo.find();
+    const existing = await this.healthRecordRepo.findOne({
+      where: { patient: { id: patient.id } },
+    });
+    if (existing) {
+      throw new ConflictException('This patient already has a health record');
+    }
+
+    const record = this.healthRecordRepo.create({
+      patient: { id: patient.id },
+      bloodType: dto.bloodType,
+      generalNotes: dto.generalNotes,
+    });
+    const saved = await this.healthRecordRepo.save(record);
+
+    return await this.findOne(saved.id);
   }
 
   public async findOne(id: string) {
-    return await this.healthRecordRepo.findOne({ where: { id } });
+    const record = await this.healthRecordRepo.findOne({
+      where: { id },
+      relations: RECORD_RELATIONS,
+    });
+    if (!record) {
+      throw new NotFoundException('Health record not found');
+    }
+    return record;
+  }
+
+  public async findByPatient(patientId: string) {
+    const record = await this.healthRecordRepo.findOne({
+      where: { patient: { id: patientId } },
+      relations: RECORD_RELATIONS,
+    });
+    if (!record) {
+      throw new NotFoundException('This patient has no health record');
+    }
+    return record;
   }
 
   public async update(id: string, dto: UpdateHealthRecordDto) {
-    let record = await this.findOne(id);
-    if (record == null) {
-      throw new BadRequestException('Health Record is not exist');
+    const record = await this.healthRecordRepo.findOne({ where: { id } });
+    if (!record) {
+      throw new NotFoundException('Health record not found');
     }
-    record.bloodType = dto.bloodType ? dto.bloodType : record.bloodType;
-    record.pastOperations = dto.pastOperations
-      ? dto.pastOperations
-      : record.pastOperations;
-    record.reportChronicDisaese = dto.reportChronicDisaese
-      ? dto.reportChronicDisaese
-      : record.reportChronicDisaese;
-    return await this.healthRecordRepo.save(record);
-  }
 
-  public async remove(id: string) {
-    let record = await this.findOne(id);
-    if (record) {
-      return await this.healthRecordRepo.delete(id);
-    }
+    record.bloodType = dto.bloodType ?? record.bloodType;
+    record.generalNotes = dto.generalNotes ?? record.generalNotes;
+    await this.healthRecordRepo.save(record);
+
+    return await this.findOne(id);
   }
 }

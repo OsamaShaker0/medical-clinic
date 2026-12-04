@@ -17,19 +17,24 @@ import { Patient } from '../../patient/entities/patient.entity.js';
 export class Prescription {
   @PrimaryGeneratedColumn('uuid')
   id: string;
-  @OneToMany(
-    () => PrescriptionItem,
-    (prescriptionItems) => prescriptionItems.prescription,
-  )
+
   @ManyToOne(() => Patient, (patient) => patient.allPrescriptions)
   patient: Relation<Patient>;
+
+  @OneToMany(() => PrescriptionItem, (item) => item.prescription, {
+    cascade: true,
+  })
   prescriptionItems: PrescriptionItem[];
+
   @OneToOne(() => Appointment, (appointment) => appointment.prescription)
   appointment: Relation<Appointment>;
+
   @Column({ type: 'text', nullable: true })
   notes?: string;
+
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
+
   @UpdateDateColumn({ type: 'timestamptz' })
   updatedAt: Date;
 }

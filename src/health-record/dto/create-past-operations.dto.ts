@@ -1,12 +1,25 @@
-import { IsArray, IsNotEmpty, IsString, ValidateNested } from 'class-validator';
-import { HealthRecord } from '../entities/health-record.entity.js';
+import {
+  IsDateString,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Length,
+  MaxLength,
+} from 'class-validator';
 
 export class PastOperationDto {
   @IsNotEmpty()
   @IsString()
+  @Length(2, 150)
   operationName: string;
-  @IsNotEmpty()
-  @IsArray()
-  @ValidateNested({ each: true })
-  report: HealthRecord[];
+
+  // format: YYYY-MM-DD
+  @IsOptional()
+  @IsDateString()
+  operationDate?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  notes?: string;
 }

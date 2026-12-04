@@ -1,8 +1,15 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { QueryFailedError, Repository } from 'typeorm';
 import { ChronicDisease } from './entities/chronic-disease.entity.js';
 import { CreateChronicDiseaseDto } from './dtos/create-chronic-disease.dto.js';
-import { Repository } from 'typeorm';
-import { InjectRepository } from '@nestjs/typeorm';
+import { UpdateChronicDiseaseDto } from './dtos/update-chronic-disease.dto.js';
+
+const FOREIGN_KEY_VIOLATION = '23503';
 
 @Injectable()
 export class DiseaseService {
@@ -11,38 +18,63 @@ export class DiseaseService {
     private readonly chronicDiseaseRepo: Repository<ChronicDisease>,
   ) {}
 
-  public async findDiseaseByName(dto: CreateChronicDiseaseDto) {
-    return await this.chronicDiseaseRepo.findOne({ where: { name: dto.name } });
-  }
-
-  public async createChronicDisease(dto: CreateChronicDiseaseDto) {
-    let disease = await this.findDiseaseByName(dto);
-    if (disease) {
-      throw new BadRequestException('Disease is already exist ');
+  public async create(dto: CreateChronicDiseaseDto) {
+    const existing = await this.chronicDiseaseRepo.findOne({
+      where: { name: dto.name },
+    });
+    if (existing) {
+      throw new ConflictException('Disease already exists');
     }
-    disease = this.chronicDiseaseRepo.create(dto);
+
+    const disease = this.chronicDiseaseRepo.create(dto);
     return await this.chronicDiseaseRepo.save(disease);
   }
 
-  public async updateDisease(oldName: string, newName: string) {
-    const disease = await this.findDiseaseByName({ name: oldName });
+  // the catalog is small, so it is returned in one list
+  public async findAll() {
+    return await this.chronicDiseaseRepo.find({ order: { name: 'ASC' } });
+  }
+
+  public async findOne(id: string) {
+    const disease = await this.chronicDiseaseRepo.findOne({ where: { id } });
     if (!disease) {
-      throw new BadRequestException('Disease is not exist ');
+      throw new NotFoundException('Disease not found');
     }
-    if (oldName !== newName) {
-      const duplicate = await this.findDiseaseByName({ name: newName });
-      if (duplicate) {
-        throw new BadRequestException('Disease is already exist ');
+    return disease;
+  }
+
+  public async update(id: string, dto: UpdateChronicDiseaseDto) {
+    const disease = await this.findOne(id);
+
+    if (dto.name && dto.name !== disease.name) {
+      const existing = await this.chronicDiseaseRepo.findOne({
+        where: { name: dto.name },
+      });
+      if (existing) {
+        throw new ConflictException('Disease already exists');
       }
     }
-    disease.name = newName;
+
+    Object.assign(disease, dto);
     return await this.chronicDiseaseRepo.save(disease);
   }
 
-  public async deleteDisaese(name: string) {
-    let disease = await this.findDiseaseByName({ name });
-    if (disease) {
-      await this.chronicDiseaseRepo.delete(disease.id);
+  public async remove(id: string) {
+    const disease = await this.findOne(id);
+    try {
+      await this.chronicDiseaseRepo.remove(disease);
+    } catch (error) {
+      if (
+        error instanceof QueryFailedError &&
+        (error.driverError as { code?: string } | undefined)?.code ===
+          FOREIGN_KEY_VIOLATION
+      ) {
+        throw new ConflictException(
+          'Disease is used in patient records and cannot be deleted',
+        );
+      }
+      throw error;
     }
+    return { msg: 'Disease deleted' };
   }
 }

@@ -10,5 +10,6 @@ import { ReportDiseaseService } from './report-disease.service.js';
   imports: [TypeOrmModule.forFeature([ReportChronicDisaese, ChronicDisease])],
   controllers: [DiseaseController],
   providers: [DiseaseService, ReportDiseaseService],
+  exports: [ReportDiseaseService],
 })
 export class DiseaseModule {}

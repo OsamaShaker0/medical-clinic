@@ -1,27 +1,22 @@
 import {
-  IsArray,
   IsEnum,
-  IsNotEmpty,
   IsOptional,
-  ValidateNested,
+  IsString,
+  IsUUID,
+  MaxLength,
 } from 'class-validator';
-import { ReportChronicDisaese } from '../../disease/entities/report-chronic-disease.entity.js';
-import { Patient } from '../../patient/entities/patient.entity.js';
-import { PastOperations } from '../entities/past-operation.entity.js';
 import { BloodTypeEnum } from '../enums/blood-type.enum.js';
 
 export class CreateHealthRecordDto {
-  @IsNotEmpty()
-  patient: Patient;
-  @IsNotEmpty()
+  @IsUUID()
+  patientId: string;
+
+  @IsOptional()
   @IsEnum(BloodTypeEnum)
-  bloodType: BloodTypeEnum;
+  bloodType?: BloodTypeEnum;
+
   @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
-  pastOperations?: PastOperations[];
-  @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
-  reportChronicDisaese?: ReportChronicDisaese[];
+  @IsString()
+  @MaxLength(2000)
+  generalNotes?: string;
 }

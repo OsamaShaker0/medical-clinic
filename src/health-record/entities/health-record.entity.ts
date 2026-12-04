@@ -2,7 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  ManyToMany,
+  JoinColumn,
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
@@ -18,24 +18,30 @@ import { ReportChronicDisaese } from '../../disease/entities/report-chronic-dise
 export class HealthRecord {
   @PrimaryGeneratedColumn('uuid')
   id: string;
+
+  // JoinColumn makes this column unique: one record per patient
   @OneToOne(() => Patient, (patient) => patient.healthReport)
+  @JoinColumn()
   patient: Relation<Patient>;
+
   @Column({ type: 'enum', enum: BloodTypeEnum, nullable: true })
   bloodType: BloodTypeEnum;
-  @ManyToMany(() => PastOperations, (pastOperations) => pastOperations.report, {
-    nullable: true,
-  })
+
+  @OneToMany(() => PastOperations, (operation) => operation.healthRecord)
   pastOperations: PastOperations[];
+
   @OneToMany(
     () => ReportChronicDisaese,
     (reportChronic) => reportChronic.healthRecord,
-    { nullable: true },
   )
   reportChronicDisaese: ReportChronicDisaese[];
+
   @Column({ type: 'text', nullable: true })
   generalNotes: string;
+
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
+
   @UpdateDateColumn({ type: 'timestamptz' })
   updatedAt: Date;
 }
