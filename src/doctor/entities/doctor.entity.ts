@@ -82,6 +82,15 @@ export class Doctor {
   })
   hashedForgetPasswordToken: string | null;
 
+  @Column({ type: 'timestamptz', nullable: true, default: null })
+  verifyEmailTokenExpiresAt: Date | null;
+
+  @Column({ type: 'timestamptz', nullable: true, default: null })
+  forgetPasswordTokenExpiresAt: Date | null;
+
+  @Column({ type: 'timestamptz', nullable: true, default: null })
+  refreshTokenExpiresAt: Date | null;
+
   @OneToMany(() => Appointment, (appointment) => appointment.doctor, {
     nullable: true,
   })

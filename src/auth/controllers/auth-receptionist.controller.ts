@@ -7,6 +7,11 @@ import { AuthReceptionistService } from '../services/auth-receptionist.service.j
 import { CreateReceptionistDto } from '../../receptionist/dto/create-receptionist.dto.js';
 import { Public } from '../decorators/public.decorators.js';
 import { RefreshTokenDto } from '../dtos/refresh-token.dto.js';
+import { ResendVerificationDto } from '../dtos/resend-verification.dto.js';
+import { Roles } from '../decorators/roles.decorator.js';
+import { CurrentUser } from '../decorators/current-user.decorator.js';
+import { UserRoleEnum } from '../enums/users-role.enum.js';
+import { type Payload } from '../providers/tokens.provider.js';
 
 @Controller('auth/receptionist')
 export class AuthReceptionistController {
@@ -30,6 +35,19 @@ export class AuthReceptionistController {
   @Post('verify-emails')
   public async verifyEmail(@Body() dto: VerifyEamilDto) {
     return this.authReceptionistService.verifyEmail(dto);
+  }
+
+  // needs a valid access token, so it is not public
+  @Roles(UserRoleEnum.RECEPTIONIST)
+  @Post('logout')
+  public async logout(@CurrentUser() user: Payload) {
+    return this.authReceptionistService.logout(user.id);
+  }
+
+  @Public()
+  @Post('resend-verification')
+  public async resendVerification(@Body() dto: ResendVerificationDto) {
+    return this.authReceptionistService.resendVerification(dto);
   }
 
   @Public()

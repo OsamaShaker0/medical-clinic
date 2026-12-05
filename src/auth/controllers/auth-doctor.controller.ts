@@ -7,6 +7,11 @@ import { ForgetPasswordDto } from '../dtos/forget-password.dto.js';
 import { ResetPasswordDto } from '../dtos/reset-password.dto.js';
 import { Public } from '../decorators/public.decorators.js';
 import { RefreshTokenDto } from '../dtos/refresh-token.dto.js';
+import { ResendVerificationDto } from '../dtos/resend-verification.dto.js';
+import { Roles } from '../decorators/roles.decorator.js';
+import { CurrentUser } from '../decorators/current-user.decorator.js';
+import { UserRoleEnum } from '../enums/users-role.enum.js';
+import { type Payload } from '../providers/tokens.provider.js';
 
 @Controller('auth/doctors')
 export class AuthDoctorController {
@@ -28,6 +33,19 @@ export class AuthDoctorController {
   @Post('verify-email')
   public async verifyEmail(@Body() dto: VerifyEamilDto) {
     return this.authService.verifyEmail(dto);
+  }
+
+  // needs a valid access token, so it is not public
+  @Roles(UserRoleEnum.DOCTOR)
+  @Post('logout')
+  public async logout(@CurrentUser() user: Payload) {
+    return this.authService.logout(user.id);
+  }
+
+  @Public()
+  @Post('resend-verification')
+  public async resendVerification(@Body() dto: ResendVerificationDto) {
+    return this.authService.resendVerification(dto);
   }
 
   @Public()

@@ -4,8 +4,7 @@ import { Repository } from 'typeorm';
 import { PastOperations } from './entities/past-operation.entity.js';
 import { PastOperationDto } from './dto/create-past-operations.dto.js';
 
-// Adds and removes past operations on a patient's health record.
-// The caller checks that the health record exists.
+
 @Injectable()
 export class PastOperationsService {
   constructor(

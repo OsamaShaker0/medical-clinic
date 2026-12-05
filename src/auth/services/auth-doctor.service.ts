@@ -15,6 +15,7 @@ import { ForgetPasswordDto } from '../dtos/forget-password.dto.js';
 import { randomBytes } from 'crypto';
 import { ResetPasswordDto } from '../dtos/reset-password.dto.js';
 import { RefreshTokenDto } from '../dtos/refresh-token.dto.js';
+import { ResendVerificationDto } from '../dtos/resend-verification.dto.js';
 
 @Injectable()
 export class AuthDoctorService {
@@ -80,6 +81,14 @@ export class AuthDoctorService {
     if (!isMatch) {
       throw new BadRequestException('Invalid Credentials');
     }
+    if (
+      !user.verifyEmailTokenExpiresAt ||
+      user.verifyEmailTokenExpiresAt < new Date()
+    ) {
+      throw new BadRequestException(
+        'Verification code expired, please request a new one',
+      );
+    }
     await this.doctorsService.updateVerifyEmail(user);
     return { msg: 'Email is verified' };
   }
@@ -126,6 +135,15 @@ export class AuthDoctorService {
       throw new BadRequestException('Invalid Credentials');
     }
 
+    if (
+      !doctor.forgetPasswordTokenExpiresAt ||
+      doctor.forgetPasswordTokenExpiresAt < new Date()
+    ) {
+      throw new BadRequestException(
+        'Reset code expired, please request a new one',
+      );
+    }
+
     await this.doctorsService.updateResetPassword(doctor, dto.newPassword);
     return { msg: 'your password updated' };
   }
@@ -138,7 +156,12 @@ export class AuthDoctorService {
       throw new BadRequestException('Please provide last access token');
     }
     const doctor = await this.doctorsService.findOneById(payload.id);
-    if (!doctor || doctor.hashedRefreshToken == null) {
+    if (
+      !doctor ||
+      doctor.hashedRefreshToken == null ||
+      !doctor.refreshTokenExpiresAt ||
+      doctor.refreshTokenExpiresAt < new Date()
+    ) {
       throw new ForbiddenException('Not allowed to acess this route ');
     }
     const isMatch = await this.hashingProvider.compare(
@@ -150,9 +173,40 @@ export class AuthDoctorService {
     }
     const newPayload = { id: doctor.id, role: doctor.role };
     const tokens = await this.tokensProvider.createTokens(newPayload);
-    const hashedToken = await this.hashingProvider.hash(tokens.refreshToken);
-    doctor.hashedRefreshToken = hashedToken;
-    await this.doctorsService.saveDoctor(doctor);
+    await this.doctorsService.updateHashedRefreshToken(
+      doctor,
+      tokens.refreshToken,
+    );
     return tokens;
+  }
+
+  public async logout(doctorId: string) {
+    const doctor = await this.doctorsService.findOneById(doctorId);
+    if (doctor) {
+      await this.doctorsService.removeRefreshToken(doctor);
+    }
+    return { msg: 'Logged out' };
+  }
+
+  public async resendVerification(dto: ResendVerificationDto) {
+    const doctor = await this.doctorsService.findOneByEmail(dto.email);
+
+    if (doctor && !doctor.isVerified) {
+      const verifyEmailToken =
+        await this.doctorsService.createNewVerifyEmailToken(doctor);
+      const emailObj = {
+        from: this.configService.getOrThrow('email.user'),
+        to: doctor.email,
+        subject: 'Verify Email',
+        html: `<p>Your verification code is:</p>
+             <h2>${verifyEmailToken}</h2>
+             <p>Please use this code to verify your email address.</p>`,
+      };
+      await this.mailService.sendEmail(emailObj);
+    }
+
+    return {
+      msg: 'If the email exists and is not verified, a new code has been sent.',
+    };
   }
 }

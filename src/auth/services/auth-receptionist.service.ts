@@ -15,6 +15,7 @@ import { ResetPasswordDto } from '../dtos/reset-password.dto.js';
 import { CreateReceptionistDto } from '../../receptionist/dto/create-receptionist.dto.js';
 import { ReceptionistService } from '../../receptionist/receptionist.service.js';
 import { RefreshTokenDto } from '../dtos/refresh-token.dto.js';
+import { ResendVerificationDto } from '../dtos/resend-verification.dto.js';
 @Injectable()
 export class AuthReceptionistService {
   constructor(
@@ -81,6 +82,14 @@ export class AuthReceptionistService {
     if (!isMatch) {
       throw new BadRequestException('Invalid Credentials');
     }
+    if (
+      !user.verifyEmailTokenExpiresAt ||
+      user.verifyEmailTokenExpiresAt < new Date()
+    ) {
+      throw new BadRequestException(
+        'Verification code expired, please request a new one',
+      );
+    }
     await this.receptionistService.updateVerifyEmail(user);
     return { msg: 'Email is verified' };
   }
@@ -134,6 +143,15 @@ export class AuthReceptionistService {
       throw new BadRequestException('Invalid Credentials');
     }
 
+    if (
+      !receptionist.forgetPasswordTokenExpiresAt ||
+      receptionist.forgetPasswordTokenExpiresAt < new Date()
+    ) {
+      throw new BadRequestException(
+        'Reset code expired, please request a new one',
+      );
+    }
+
     await this.receptionistService.updateResetPassword(
       receptionist,
       dto.newPassword,
@@ -149,7 +167,12 @@ export class AuthReceptionistService {
       throw new BadRequestException('Please provide last access token');
     }
     const receptionist = await this.receptionistService.findOneById(payload.id);
-    if (!receptionist || receptionist.hashedRefreshToken == null) {
+    if (
+      !receptionist ||
+      receptionist.hashedRefreshToken == null ||
+      !receptionist.refreshTokenExpiresAt ||
+      receptionist.refreshTokenExpiresAt < new Date()
+    ) {
       throw new ForbiddenException('Not allowed to acess this route ');
     }
     const isMatch = await this.hashingProvider.compare(
@@ -161,9 +184,43 @@ export class AuthReceptionistService {
     }
     const newPayload = { id: receptionist.id, role: receptionist.role };
     const tokens = await this.tokensProvider.createTokens(newPayload);
-    const hashedToken = await this.hashingProvider.hash(tokens.refreshToken);
-    receptionist.hashedRefreshToken = hashedToken;
-    await this.receptionistService.saveReceptionist(receptionist);
+    await this.receptionistService.updateHashedRefreshToken(
+      receptionist,
+      tokens.refreshToken,
+    );
     return tokens;
+  }
+
+  public async logout(receptionistId: string) {
+    const receptionist =
+      await this.receptionistService.findOneById(receptionistId);
+    if (receptionist) {
+      await this.receptionistService.removeRefreshToken(receptionist);
+    }
+    return { msg: 'Logged out' };
+  }
+
+  public async resendVerification(dto: ResendVerificationDto) {
+    const receptionist = await this.receptionistService.findOneByEmail(
+      dto.email,
+    );
+
+    if (receptionist && !receptionist.isVerified) {
+      const verifyEmailToken =
+        await this.receptionistService.createNewVerifyEmailToken(receptionist);
+      const emailObj = {
+        from: this.configService.getOrThrow('email.user'),
+        to: receptionist.email,
+        subject: 'Verify Email',
+        html: `<p>Your verification code is:</p>
+               <h2>${verifyEmailToken}</h2>
+               <p>Please use this code to verify your email address.</p>`,
+      };
+      await this.mailService.sendEmail(emailObj);
+    }
+
+    return {
+      msg: 'If the email exists and is not verified, a new code has been sent.',
+    };
   }
 }

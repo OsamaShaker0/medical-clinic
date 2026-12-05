@@ -77,6 +77,16 @@ export class Receptionist {
   })
   hashedForgetPasswordToken: string | null;
 
+  // when each code or token stops being valid
+  @Column({ type: 'timestamptz', nullable: true, default: null })
+  verifyEmailTokenExpiresAt: Date | null;
+
+  @Column({ type: 'timestamptz', nullable: true, default: null })
+  forgetPasswordTokenExpiresAt: Date | null;
+
+  @Column({ type: 'timestamptz', nullable: true, default: null })
+  refreshTokenExpiresAt: Date | null;
+
   @OneToMany(() => Appointment, (appointment) => appointment.receptionist)
   appointments: Relation<Appointment>[];
 

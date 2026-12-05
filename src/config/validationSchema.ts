@@ -14,4 +14,6 @@ export const validationSchema = Joi.object({
   JWT_TOKEN_ISSUER: Joi.string().required(),
   JWT_ACCESS_EXPIRES_IN: Joi.string().required(),
   JWT_REFRESH_EXPIRES_IN: Joi.string().required(),
+  // comma separated list of allowed frontend origins, empty = no CORS
+  CORS_ORIGINS: Joi.string().allow('').optional(),
 });

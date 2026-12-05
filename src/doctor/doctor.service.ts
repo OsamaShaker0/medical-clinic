@@ -5,6 +5,11 @@ import { Doctor } from './entities/doctor.entity.js';
 import { Repository } from 'typeorm';
 import { randomBytes } from 'crypto';
 import { HashingProvider } from '../auth/providers/hashing.provider.js';
+import {
+  REFRESH_TOKEN_TTL_MS,
+  RESET_PASSWORD_TOKEN_TTL_MS,
+  VERIFY_EMAIL_TOKEN_TTL_MS,
+} from '../auth/auth.constants.js';
 @Injectable()
 export class DoctorService {
   constructor(
@@ -53,6 +58,9 @@ export class DoctorService {
       hashedPassword: hashedPassword,
       phone: dto.phone,
       hashedVerifyEmailToken: hashedVerifyEmailToken,
+      verifyEmailTokenExpiresAt: new Date(
+        Date.now() + VERIFY_EMAIL_TOKEN_TTL_MS,
+      ),
       specialization: dto.specialization,
     });
     doctor = await this.doctorRepo.save(doctor);
@@ -62,11 +70,27 @@ export class DoctorService {
   public async updateVerifyEmail(doctor: Doctor) {
     doctor.isVerified = true;
     doctor.hashedVerifyEmailToken = null;
+    doctor.verifyEmailTokenExpiresAt = null;
     return await this.doctorRepo.save(doctor);
+  }
+
+  // creates a new verification code that replaces the old one
+  public async createNewVerifyEmailToken(doctor: Doctor) {
+    const verifyEmailToken = randomBytes(5).toString('hex');
+    doctor.hashedVerifyEmailToken =
+      await this.hashingProvider.hash(verifyEmailToken);
+    doctor.verifyEmailTokenExpiresAt = new Date(
+      Date.now() + VERIFY_EMAIL_TOKEN_TTL_MS,
+    );
+    await this.doctorRepo.save(doctor);
+    return verifyEmailToken;
   }
 
   public async updateforgetPassword(doctor: Doctor, token: string) {
     doctor.hashedForgetPasswordToken = token;
+    doctor.forgetPasswordTokenExpiresAt = new Date(
+      Date.now() + RESET_PASSWORD_TOKEN_TTL_MS,
+    );
     return await this.doctorRepo.save(doctor);
   }
 
@@ -74,13 +98,24 @@ export class DoctorService {
     const hashedPassword = await this.hashingProvider.hash(newPassword);
     doctor.hashedPassword = hashedPassword;
     doctor.hashedForgetPasswordToken = null;
+    doctor.forgetPasswordTokenExpiresAt = null;
     doctor.hashedRefreshToken = null;
+    doctor.refreshTokenExpiresAt = null;
     return await this.doctorRepo.save(doctor);
   }
 
   public async updateHashedRefreshToken(doctor: Doctor, refreshToken: string) {
     const hashedRefreshToken = await this.hashingProvider.hash(refreshToken);
     doctor.hashedRefreshToken = hashedRefreshToken;
+    doctor.refreshTokenExpiresAt = new Date(
+      Date.now() + REFRESH_TOKEN_TTL_MS,
+    );
+    return await this.doctorRepo.save(doctor);
+  }
+
+  public async removeRefreshToken(doctor: Doctor) {
+    doctor.hashedRefreshToken = null;
+    doctor.refreshTokenExpiresAt = null;
     return await this.doctorRepo.save(doctor);
   }
 
