@@ -1,33 +1,24 @@
-import { Injectable, RequestTimeoutException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import * as nodemailer from 'nodemailer';
-import { SendEmail } from './interfaces/send-email.interface.js';
-import { tryCatch } from 'bullmq';
+import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { InjectQueue } from '@nestjs/bullmq';
+import { Queue } from 'bullmq';
+import { type SendEmail } from './interfaces/send-email.interface.js';
+import { MAIL_QUEUE, SEND_EMAIL_JOB } from './mail.constants.js';
 
 @Injectable()
 export class MailService {
-  constructor(private readonly configService: ConfigService) {}
-  private async transporter() {
-    const trasnport = nodemailer.createTransport({
-      service: 'gmail',
-      auth: {
-        user: this.configService.getOrThrow('email.user'),
-        pass: this.configService.getOrThrow('email.pass'),
-      },
-    });
-    return trasnport;
-  }
+  constructor(@InjectQueue(MAIL_QUEUE) private readonly mailQueue: Queue) {}
+
   public async sendEmail(content: SendEmail) {
     try {
-      const transporter = (await this.transporter()).sendMail({
-        from: `Medical Clinic <${content.from}>`,
-        to: content.to,
-        subject: content.subject,
-        html: content.html,
+      await this.mailQueue.add(SEND_EMAIL_JOB, content, {
+        attempts: 3,
+        backoff: { type: 'exponential', delay: 5000 },
+        removeOnComplete: 100,
+        removeOnFail: 300,
       });
-    } catch (err) {
-      throw new RequestTimeoutException(
-        'soem thing went wrong , please try again',
+    } catch {
+      throw new ServiceUnavailableException(
+        'Could not send the email, please try again',
       );
     }
   }

@@ -1,10 +1,13 @@
 import { Global, Module } from '@nestjs/common';
-import {} from '@nestjs/config';
+import { BullModule } from '@nestjs/bullmq';
 import { MailService } from './mail.service.js';
+import { MailProcessor } from './mail.processor.js';
+import { MAIL_QUEUE } from './mail.constants.js';
+
 @Global()
 @Module({
-  imports: [],
-  providers: [MailService],
-  exports:[MailService]
+  imports: [BullModule.registerQueue({ name: MAIL_QUEUE })],
+  providers: [MailService, MailProcessor],
+  exports: [MailService],
 })
 export class MailModule {}

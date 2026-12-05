@@ -15,6 +15,8 @@ import { JwtModule } from '@nestjs/jwt';
 import { MailModule } from './mail/mail.module.js';
 import jwtConfig from './config/jwt.config.js';
 import emailConfig from './config/email.config.js';
+import redisConfig from './config/redis.config.js';
+import { BullModule } from '@nestjs/bullmq';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthenticationGuard } from './auth/guards/authentication.guard.js';
 import { RoleGuard } from './auth/guards/role.guard.js';
@@ -22,7 +24,7 @@ import { RoleGuard } from './auth/guards/role.guard.js';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [databaseConfig, jwtConfig, emailConfig],
+      load: [databaseConfig, jwtConfig, emailConfig, redisConfig],
       envFilePath: '.env',
 
       validationSchema: validationSchema,
@@ -53,6 +55,16 @@ import { RoleGuard } from './auth/guards/role.guard.js';
         autoLoadEntities:
           configService.getOrThrow<boolean>('database.autoLoad'),
         synchronize: configService.getOrThrow<boolean>('database.synchronize'),
+      }),
+    }),
+    BullModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        connection: {
+          host: configService.getOrThrow<string>('redis.host'),
+          port: configService.getOrThrow<number>('redis.port'),
+        },
       }),
     }),
     DoctorModule,

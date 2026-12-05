@@ -8,7 +8,5 @@ export class VerifyEmailDto {
   @IsNotEmpty()
   @IsString()
   token: string;
-  @IsNotEmpty()
-  @IsEnum(UserRoleEnum)
-  role: UserRoleEnum;
+  
 }
