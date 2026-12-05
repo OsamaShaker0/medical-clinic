@@ -6,8 +6,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-// A chronic disease is a catalog entry; reports point to it.
-@Entity('chronic_disaese')
+@Entity('chronic_disease')
 export class ChronicDisease {
   @PrimaryGeneratedColumn('uuid')
   id: string;
