@@ -1,7 +1,7 @@
 import { Injectable, RequestTimeoutException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
-import { SendEamil } from './interfaces/send-email.interface.js';
+import { SendEmail } from './interfaces/send-email.interface.js';
 import { tryCatch } from 'bullmq';
 
 @Injectable()
@@ -17,7 +17,7 @@ export class MailService {
     });
     return trasnport;
   }
-  public async sendEmail(content: SendEamil) {
+  public async sendEmail(content: SendEmail) {
     try {
       const transporter = (await this.transporter()).sendMail({
         from: `Medical Clinic <${content.from}>`,

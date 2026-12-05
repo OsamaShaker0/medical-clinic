@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ReportChronicDisaese } from './entities/report-chronic-disease.entity.js';
+import { ReportChronicDisease } from './entities/report-chronic-disease.entity.js';
 import { ReportDiseaseDto } from './dtos/report-disease.dto.js';
 import { DiseaseService } from './disease.service.js';
 
@@ -14,8 +14,8 @@ import { DiseaseService } from './disease.service.js';
 @Injectable()
 export class ReportDiseaseService {
   constructor(
-    @InjectRepository(ReportChronicDisaese)
-    private readonly reportDiseaseRepo: Repository<ReportChronicDisaese>,
+    @InjectRepository(ReportChronicDisease)
+    private readonly reportDiseaseRepo: Repository<ReportChronicDisease>,
 
     private readonly diseaseService: DiseaseService,
   ) {}

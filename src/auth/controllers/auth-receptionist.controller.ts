@@ -1,6 +1,6 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { LoginDto } from '../dtos/login.dto.js';
-import { VerifyEamilDto } from '../dtos/verify-email.dto.js';
+import { VerifyEmailDto } from '../dtos/verify-email.dto.js';
 import { ForgetPasswordDto } from '../dtos/forget-password.dto.js';
 import { ResetPasswordDto } from '../dtos/reset-password.dto.js';
 import { AuthReceptionistService } from '../services/auth-receptionist.service.js';
@@ -32,8 +32,8 @@ export class AuthReceptionistController {
   }
 
   @Public()
-  @Post('verify-emails')
-  public async verifyEmail(@Body() dto: VerifyEamilDto) {
+  @Post('verify-email')
+  public async verifyEmail(@Body() dto: VerifyEmailDto) {
     return this.authReceptionistService.verifyEmail(dto);
   }
 
@@ -51,19 +51,19 @@ export class AuthReceptionistController {
   }
 
   @Public()
-  @Post('forget-passwords')
+  @Post('forget-password')
   public async forgetPassword(@Body() dto: ForgetPasswordDto) {
     return this.authReceptionistService.forgetPassword(dto);
   }
 
   @Public()
-  @Post('reset-passwords')
+  @Post('reset-password')
   public async resetPassword(@Body() dto: ResetPasswordDto) {
     return this.authReceptionistService.resetPassword(dto);
   }
 
   @Public()
-  @Post('refersh-tokens')
+  @Post('refresh-tokens')
   public async generateTokens(@Body() dto: RefreshTokenDto) {
     return this.authReceptionistService.refreshTokens(dto);
   }

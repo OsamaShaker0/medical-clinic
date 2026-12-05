@@ -13,7 +13,7 @@ import { PatientService } from '../patient/patient.service.js';
 const RECORD_RELATIONS = {
   patient: true,
   pastOperations: true,
-  reportChronicDisaese: { chronicDisease: true },
+  reportChronicDisease: { chronicDisease: true },
 };
 
 @Injectable()

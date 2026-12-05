@@ -9,7 +9,7 @@ import { HashingProvider } from '../providers/hashing.provider.js';
 import { Payload, TokensProvider } from '../providers/tokens.provider.js';
 import { MailService } from '../../mail/mail.service.js';
 import { ConfigService } from '@nestjs/config';
-import { VerifyEamilDto } from '../dtos/verify-email.dto.js';
+import { VerifyEmailDto } from '../dtos/verify-email.dto.js';
 import { ForgetPasswordDto } from '../dtos/forget-password.dto.js';
 import { ResetPasswordDto } from '../dtos/reset-password.dto.js';
 import { CreateReceptionistDto } from '../../receptionist/dto/create-receptionist.dto.js';
@@ -69,7 +69,7 @@ export class AuthReceptionistService {
     return { accessToken, refreshToken };
   }
 
-  public async verifyEmail(dto: VerifyEamilDto) {
+  public async verifyEmail(dto: VerifyEmailDto) {
     const user = await this.receptionistService.findOneByEmail(dto.email);
     if (!user || !user.hashedVerifyEmailToken) {
       throw new BadRequestException('Invalid Credentials');
@@ -133,7 +133,7 @@ export class AuthReceptionistService {
       dto.email,
     );
     if (!receptionist || !receptionist?.hashedForgetPasswordToken) {
-      throw new BadRequestException('You do not has token');
+      throw new BadRequestException('You do not have a reset code');
     }
     const isMatch = await this.hashingProvider.compare(
       dto.token,
@@ -173,14 +173,14 @@ export class AuthReceptionistService {
       !receptionist.refreshTokenExpiresAt ||
       receptionist.refreshTokenExpiresAt < new Date()
     ) {
-      throw new ForbiddenException('Not allowed to acess this route ');
+      throw new ForbiddenException('Not allowed to access this route');
     }
     const isMatch = await this.hashingProvider.compare(
       dto.refreshToken,
       receptionist.hashedRefreshToken,
     );
     if (!isMatch) {
-      throw new ForbiddenException('Not allowed to acess this route ');
+      throw new ForbiddenException('Not allowed to access this route');
     }
     const newPayload = { id: receptionist.id, role: receptionist.role };
     const tokens = await this.tokensProvider.createTokens(newPayload);

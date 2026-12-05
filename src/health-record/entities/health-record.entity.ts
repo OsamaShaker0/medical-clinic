@@ -12,7 +12,7 @@ import {
 import { Patient } from '../../patient/entities/patient.entity.js';
 import { BloodTypeEnum } from '../enums/blood-type.enum.js';
 import { PastOperations } from './past-operation.entity.js';
-import { ReportChronicDisaese } from '../../disease/entities/report-chronic-disease.entity.js';
+import { ReportChronicDisease } from '../../disease/entities/report-chronic-disease.entity.js';
 
 @Entity('health_records')
 export class HealthRecord {
@@ -31,10 +31,10 @@ export class HealthRecord {
   pastOperations: PastOperations[];
 
   @OneToMany(
-    () => ReportChronicDisaese,
+    () => ReportChronicDisease,
     (reportChronic) => reportChronic.healthRecord,
   )
-  reportChronicDisaese: ReportChronicDisaese[];
+  reportChronicDisease: ReportChronicDisease[];
 
   @Column({ type: 'text', nullable: true })
   generalNotes: string;

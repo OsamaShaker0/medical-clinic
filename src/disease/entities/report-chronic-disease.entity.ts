@@ -10,13 +10,13 @@ import { ChronicDisease } from './chronic-disease.entity.js';
 
 // One row = one chronic disease diagnosed for one patient's health record.
 @Entity('report_chronic_disease')
-export class ReportChronicDisaese {
+export class ReportChronicDisease {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
   @ManyToOne(
     () => HealthRecord,
-    (healthRecord) => healthRecord.reportChronicDisaese,
+    (healthRecord) => healthRecord.reportChronicDisease,
     { onDelete: 'CASCADE' },
   )
   healthRecord: Relation<HealthRecord>;

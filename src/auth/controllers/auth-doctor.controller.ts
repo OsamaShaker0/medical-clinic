@@ -2,7 +2,7 @@ import { Body, Controller, Post } from '@nestjs/common';
 import { AuthDoctorService } from '../services/auth-doctor.service.js';
 import { CreateDoctorDto } from '../../doctor/dto/create-doctor.dto.js';
 import { LoginDto } from '../dtos/login.dto.js';
-import { VerifyEamilDto } from '../dtos/verify-email.dto.js';
+import { VerifyEmailDto } from '../dtos/verify-email.dto.js';
 import { ForgetPasswordDto } from '../dtos/forget-password.dto.js';
 import { ResetPasswordDto } from '../dtos/reset-password.dto.js';
 import { Public } from '../decorators/public.decorators.js';
@@ -31,7 +31,7 @@ export class AuthDoctorController {
 
   @Public()
   @Post('verify-email')
-  public async verifyEmail(@Body() dto: VerifyEamilDto) {
+  public async verifyEmail(@Body() dto: VerifyEmailDto) {
     return this.authService.verifyEmail(dto);
   }
 
@@ -61,7 +61,7 @@ export class AuthDoctorController {
   }
 
   @Public()
-  @Post('refersh-tokens')
+  @Post('refresh-tokens')
   public async generateTokens(@Body() dto: RefreshTokenDto) {
     return this.authService.refreshTokens(dto);
   }
