@@ -1,3 +1,4 @@
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Body, Controller, Post } from '@nestjs/common';
 import { AuthDoctorService } from '../services/auth-doctor.service.js';
 import { CreateDoctorDto } from '../../doctor/dto/create-doctor.dto.js';
@@ -13,6 +14,7 @@ import { CurrentUser } from '../decorators/current-user.decorator.js';
 import { UserRoleEnum } from '../enums/users-role.enum.js';
 import { type Payload } from '../providers/tokens.provider.js';
 
+@ApiTags('Auth - Doctors')
 @Controller('auth/doctors')
 export class AuthDoctorController {
   constructor(private readonly authService: AuthDoctorService) {}
@@ -36,6 +38,7 @@ export class AuthDoctorController {
   }
 
   // needs a valid access token, so it is not public
+  @ApiBearerAuth()
   @Roles(UserRoleEnum.DOCTOR)
   @Post('logout')
   public async logout(@CurrentUser() user: Payload) {

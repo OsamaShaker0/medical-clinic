@@ -1,4 +1,4 @@
-import { PartialType, PickType } from '@nestjs/mapped-types';
+import { PartialType, PickType } from '@nestjs/swagger';
 import { CreateHealthRecordDto } from './create-health-record.dto.js';
 
 // The patient of a record never changes.

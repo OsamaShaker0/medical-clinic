@@ -1,4 +1,4 @@
-import { PartialType, PickType } from '@nestjs/mapped-types';
+import { PartialType, PickType } from '@nestjs/swagger';
 import { CreateAppointmentDto } from './create-appointment.dto.js';
 
 // Only the schedule and notes can change; patient and doctor are fixed once booked.

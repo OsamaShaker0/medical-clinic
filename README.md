@@ -168,6 +168,8 @@ Routes marked public (register, login and the other auth routes) need no token. 
 
 All bodies are JSON. Unknown fields are rejected.
 
+**Interactive docs (Swagger):** start the app and open `http://localhost:3000/docs`. To call protected routes, log in first, then press **Authorize** and paste the `accessToken`. The docs are turned off when `NODE_ENV=production`.
+
 ### Auth
 
 `POST /auth/doctors/...` and `POST /auth/receptionist/...`

@@ -42,16 +42,17 @@ export class Receptionist {
     nullable: false,
   })
   hashedPassword: string;
+
   @Column({
-    type: 'varchar',
-    nullable: true,
-  })
-    @Column({
     type: 'text',
     nullable: true,
     default: null,
   })
   hashedRefreshToken: string | null;
+  @Column({
+    type: 'varchar',
+    nullable: true,
+  })
   phone: string;
   @Column({
     type: 'enum',

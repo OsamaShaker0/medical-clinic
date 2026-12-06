@@ -1,3 +1,4 @@
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Body, Controller, Post } from '@nestjs/common';
 import { LoginDto } from '../dtos/login.dto.js';
 import { VerifyEmailDto } from '../dtos/verify-email.dto.js';
@@ -13,6 +14,7 @@ import { CurrentUser } from '../decorators/current-user.decorator.js';
 import { UserRoleEnum } from '../enums/users-role.enum.js';
 import { type Payload } from '../providers/tokens.provider.js';
 
+@ApiTags('Auth - Receptionists')
 @Controller('auth/receptionist')
 export class AuthReceptionistController {
   constructor(
@@ -38,6 +40,7 @@ export class AuthReceptionistController {
   }
 
   // needs a valid access token, so it is not public
+  @ApiBearerAuth()
   @Roles(UserRoleEnum.RECEPTIONIST)
   @Post('logout')
   public async logout(@CurrentUser() user: Payload) {

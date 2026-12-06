@@ -1,3 +1,4 @@
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -19,6 +20,8 @@ import { Roles } from '../auth/decorators/roles.decorator.js';
 import { UserRoleEnum } from '../auth/enums/users-role.enum.js';
 
 // Only doctors can read or change health records. Records are never deleted.
+@ApiTags('Health records')
+@ApiBearerAuth()
 @Roles(UserRoleEnum.DOCTOR)
 @Controller('health-record')
 export class HealthRecordController {

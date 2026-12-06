@@ -1,3 +1,4 @@
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -13,6 +14,8 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { UserRoleEnum } from '../auth/enums/users-role.enum.js';
 import { type Payload } from '../auth/providers/tokens.provider.js';
 
+@ApiTags('Prescriptions')
+@ApiBearerAuth()
 @Roles(UserRoleEnum.DOCTOR)
 @Controller('prescription')
 export class PrescriptionController {

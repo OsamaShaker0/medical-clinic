@@ -1,3 +1,4 @@
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -15,6 +16,8 @@ import { Roles } from '../auth/decorators/roles.decorator.js';
 import { UserRoleEnum } from '../auth/enums/users-role.enum.js';
 
 // The catalog of chronic diseases. Only doctors manage it.
+@ApiTags('Chronic diseases')
+@ApiBearerAuth()
 @Roles(UserRoleEnum.DOCTOR)
 @Controller('disease')
 export class DiseaseController {
